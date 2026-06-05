@@ -1,0 +1,40 @@
+:root {
+  --color-primary: #1d9e75;
+  --color-primary-dark: #157a5c;
+  --color-primary-light: #e8f7f1;
+
+  --color-confirmed: #22c55e;
+  --color-pending: #f59e0b;
+  --color-open: #3b82f6;
+
+  --color-draft: #94a3b8;
+  --color-published: #22c55e;
+  --color-swap: #f59e0b;
+  --color-unfilled: #ef4444;
+
+  --color-morning: #22c55e;
+  --color-afternoon: #3b82f6;
+  --color-evening: #f59e0b;
+
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-error: #dc2626;
+
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  --phone-width: 390px;
+}
