@@ -10,6 +10,15 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+PRODUCTION_FRONTEND_ORIGIN = "https://vibe-coding-assignment-3-frontend.vercel.app"
+LOCAL_FRONTEND_ORIGIN = "http://localhost:5173"
+
+
+def _default_frontend_origin() -> str:
+    if os.getenv("VERCEL") == "1" or os.getenv("VERCEL_ENV"):
+        return PRODUCTION_FRONTEND_ORIGIN
+    return LOCAL_FRONTEND_ORIGIN
+
 
 def _parse_origins(raw_value: str) -> list[str]:
     origins = [origin.strip().rstrip("/") for origin in raw_value.split(",")]
@@ -19,7 +28,7 @@ def _parse_origins(raw_value: str) -> list[str]:
 class Settings:
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
     SUPABASE_SERVICE_KEY: str = os.getenv("SUPABASE_SERVICE_KEY", "")
-    FRONTEND_ORIGIN: str = os.getenv("FRONTEND_ORIGIN", "*")
+    FRONTEND_ORIGIN: str = os.getenv("FRONTEND_ORIGIN", _default_frontend_origin())
 
     @property
     def cors_allow_origins(self) -> list[str]:

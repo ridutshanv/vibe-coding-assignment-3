@@ -1,4 +1,5 @@
-const BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '';
+const PRODUCTION_API_BASE = 'https://vibe-coding-assignment-3-backend.vercel.app';
+const BASE = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? PRODUCTION_API_BASE : '')).replace(/\/$/, '');
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
