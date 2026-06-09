@@ -121,10 +121,61 @@ class SupabaseRepository:
         query.execute()
 
 
+class ResilientRepository:
+    """Prefer Supabase, but fall back to the in-memory store if it fails.
+
+    This keeps the deployed app usable even when the hosted database is
+    misconfigured or temporarily unavailable.
+    """
+
+    def __init__(self) -> None:
+        self.memory = InMemoryRepository()
+        self.supabase = SupabaseRepository() if settings.supabase_enabled else None
+        self._using_supabase = self.supabase is not None
+
+    def _fallback(self, action: str, exc: Exception) -> None:
+        if self._using_supabase:
+            print(f"[ShiftSync] Supabase {action} failed ({exc}); using in-memory store.")
+        self._using_supabase = False
+
+    def list(self, table: str, filters: Optional[dict] = None) -> list[dict]:
+        if self._using_supabase and self.supabase is not None:
+            try:
+                return self.supabase.list(table, filters)
+            except Exception as exc:  # pragma: no cover - defensive
+                self._fallback("list", exc)
+        return self.memory.list(table, filters)
+
+    def insert(self, table: str, row: dict) -> dict:
+        if self._using_supabase and self.supabase is not None:
+            try:
+                return self.supabase.insert(table, row)
+            except Exception as exc:  # pragma: no cover - defensive
+                self._fallback("insert", exc)
+        return self.memory.insert(table, row)
+
+    def update_where(self, table: str, filters: dict, changes: dict) -> list[dict]:
+        if self._using_supabase and self.supabase is not None:
+            try:
+                return self.supabase.update_where(table, filters, changes)
+            except Exception as exc:  # pragma: no cover - defensive
+                self._fallback("update", exc)
+        return self.memory.update_where(table, filters, changes)
+
+    def delete_where(self, table: str, filters: dict) -> None:
+        if self._using_supabase and self.supabase is not None:
+            try:
+                self.supabase.delete_where(table, filters)
+                return
+            except Exception as exc:  # pragma: no cover - defensive
+                self._fallback("delete", exc)
+        self.memory.delete_where(table, filters)
+
+
 def _build_repository():
     if settings.supabase_enabled:
         try:
-            return SupabaseRepository()
+            return ResilientRepository()
         except Exception as exc:  # pragma: no cover - defensive
             print(f"[ShiftSync] Supabase init failed ({exc}); using in-memory store.")
     return InMemoryRepository()
@@ -134,4 +185,4 @@ repo = _build_repository()
 
 
 def using_supabase() -> bool:
-    return isinstance(repo, SupabaseRepository)
+    return isinstance(repo, ResilientRepository) and repo._using_supabase
